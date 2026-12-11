@@ -15,13 +15,12 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-from __future__ import annotations
-
 import ctypes
 import ctypes.util
 import datetime
 import errno
 import functools
+import typing
 
 # could not find Debian's python3-libgpiod on pypi.org
 # https://salsa.debian.org/debian/libgpiod does not provide setup.py or setup.cfg
@@ -59,7 +58,7 @@ class GPIOLine:
         self._pointer = pointer
 
     @classmethod
-    def find(cls, name: bytes) -> GPIOLine:
+    def find(cls, name: bytes) -> typing.Self:
         # > If this routine succeeds, the user must manually close the GPIO chip
         # > owning this line to avoid memory leaks.
         pointer: int = _load_libgpiod().gpiod_line_find(name)
