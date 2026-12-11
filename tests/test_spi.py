@@ -168,12 +168,22 @@ def test___enter___chip_version_zero(transceiver):
 @pytest.mark.parametrize("bus", [0, 1])
 @pytest.mark.parametrize("chip_select", [0, 2])
 def test___enter__permission_error(transceiver, bus, chip_select):
-    transceiver._spi.open.side_effect = PermissionError("[Errno 13] Permission denied")
+    exc = PermissionError(13, "Permission denied")
+    transceiver._spi.open.side_effect = exc
     transceiver._spi_bus = bus
     transceiver._spi_chip_select = chip_select
-    with pytest.raises(PermissionError, match=f"\\s/dev/spidev{bus}.{chip_select}\\s"):
+    with pytest.raises(PermissionError) as exc_info:
         with transceiver:
             pass
+    assert exc_info.value is exc
+    assert exc_info.value.errno == 13
+    assert exc_info.value.__notes__ == [
+        f"Could not access /dev/spidev{bus}.{chip_select}"
+        "\nVerify that the current user has both read and write access."
+        "\nOn some systems, like Raspberry Pi OS / Raspbian,"
+        "\n\tsudo usermod -a -G spi $USER"
+        "\nfollowed by a re-login grants sufficient permissions."
+    ]
 
 
 def test___enter__non_idle(transceiver):

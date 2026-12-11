@@ -15,8 +15,6 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-from __future__ import annotations
-
 import collections.abc
 import contextlib
 import datetime
@@ -563,18 +561,19 @@ class CC1101:
             [GDOSignalSelection.RX_FIFO_AT_OR_ABOVE_THRESHOLD_OR_PACKET_END_REACHED],
         )
 
-    def __enter__(self) -> CC1101:
+    def __enter__(self) -> typing.Self:
         # https://docs.python.org/3/reference/datamodel.html#object.__enter__
         try:
             self._spi.open(self._spi_bus, self._spi_chip_select)
         except PermissionError as exc:
-            raise PermissionError(
+            exc.add_note(
                 f"Could not access {self._spi_device_path}"
                 "\nVerify that the current user has both read and write access."
                 "\nOn some systems, like Raspberry Pi OS / Raspbian,"
                 "\n\tsudo usermod -a -G spi $USER"
                 "\nfollowed by a re-login grants sufficient permissions."
-            ) from exc
+            )
+            raise
         if self._lock_spi_device:
             # advisory, exclusive, non-blocking
             # lock removed in __exit__ by SpiDev.close()

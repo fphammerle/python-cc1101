@@ -8,11 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - declare compatibility with `python3.12` & `python3.13`
 
+### Changed
+- `CC1101` context manager (`with CC1101() as transceiver:`): append note to
+  original `PermissionError` instead of raising new `PermissionError`
+  (keeps `errno`)
+
 ### Fixed
 - defined all states in MainRadioControlStateMachineState as in datasheet page 93
 
 ### Removed
-- compatibility with `python3.7`, `python3.8` & `python3.9`
+- compatibility with `python3.7`, `python3.8`, `python3.9` & `python3.10`
 
 ## [3.0.0] - 2023-05-04
 ### Added
