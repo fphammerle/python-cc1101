@@ -35,22 +35,25 @@
 
 ## Pull requests
 
-- Rebase on `master` before opening a PR.
+- "Default branch" below means the repository's default branch (`origin/HEAD`, e.g. `master`).
+  Don't assume its name, as some repositories use another one.
+- Rebase on the default branch before opening a PR.
 - One commit per PR; amend rather than adding new commits.
 - Force-push with `--force-with-lease` on feature branches.
-- **Never force-push to `master`.**
-- **Always open a pull request — never push directly to `master`** (the only exception is
-  fast-forwarding `master` to a pull request's head commit, see "Merging pull requests").
+- **Never force-push to the default branch.**
+- **Always open a pull request — never push directly to the default branch** (the only exception
+  is fast-forwarding the default branch to a pull request's head commit, see "Merging pull
+  requests").
 - **Never amend or force-push a branch whose PR is already merged or closed** — that rewrites
   history that's already landed (or been reviewed) and leaves a dangling branch that no longer
-  reflects what merged. For a follow-up change, create a **new** branch (from current `master`)
-  and a **new** PR instead.
+  reflects what merged. For a follow-up change, create a **new** branch (from the current default
+  branch) and a **new** PR instead.
   - This has happened despite this rule, so before **every** amend / push to an existing branch,
     first fetch its PR's current state from GitHub — pull requests may have been merged since you
     last looked.
-- After a branch has been **fully** merged into `master`, delete it (on GitHub and locally). If
-  only a subset of its commits was merged, keep it and rebase the remaining commits onto `master`
-  instead (`git rebase --onto origin/master <last merged commit>`).
+- After a branch has been **fully** merged into the default branch, delete it (on GitHub and
+  locally). If only a subset of its commits was merged, keep it and rebase the remaining commits
+  onto the default branch instead (`git rebase --onto origin/HEAD <last merged commit>`).
 
 ## Merging pull requests
 
@@ -59,17 +62,17 @@
   Dependabot's) with new, unsigned or differently signed ones.
 - **The owner's written instruction to "merge" means fast-forward.** When the owner tells you to
   merge a pull request / branch with a **single commit** (their own words in the conversation, e.g.
-  "merge" or "merge if CI passes"), **fast-forward** `master` to the branch's head commit, so that
-  exact commit lands on `master` — nothing else.
+  "merge" or "merge if CI passes"), **fast-forward** the default branch to the branch's head
+  commit, so that exact commit lands on the default branch — nothing else.
   - Squashing belongs on the branch, done by its author — squashing someone else's signed commits
     yourself would drop their signatures.
-  - The head commit's parent must be the current `master` tip. If it isn't, have the branch
-    rebased by its author (for Dependabot: the rebase command, see "GitHub comments that
+  - The head commit's parent must be the current tip of the default branch. If it isn't, have the
+    branch rebased by its author (for Dependabot: the rebase command, see "GitHub comments that
     @-mention a bot").
-  - All checks must have passed on **that exact head commit** — a push to `master` doesn't wait
-    for them the way GitHub's merge button does.
-  - Then push the head commit: `git push origin <head-sha>:master` (no force) — GitHub marks the
-    pull request as merged.
+  - All checks must have passed on **that exact head commit** — a push to the default branch
+    doesn't wait for them the way GitHub's merge button does.
+  - Then push the head commit: `git push origin <head-sha>:<default branch>` (no force) — GitHub
+    marks the pull request as merged.
 - **Merge commits require the owner's explicit permission** for each pull request — a plain
   written instruction to merge (e.g. "merge" or "merge if CI passes") is **not** that permission.
   When in doubt whether a fast-forward fits, or when you think a merge commit should be created
@@ -84,7 +87,7 @@
 ## CI failures
 
 - Fix CI failures automatically, without asking first, and iterate until all checks pass.
-- After a fix for a failing build is merged into `master`, **automatically** comment the
+- After a fix for a failing build is merged into the default branch, **automatically** comment the
   Dependabot rebase command on each of Dependabot's open pull requests (without being asked), so
   their checks run again on top of the fix instead of continuing to fail. Follow the mandatory steps in
   "GitHub comments that @-mention a bot" below.
